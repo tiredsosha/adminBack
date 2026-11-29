@@ -1,40 +1,40 @@
 zones:
-  - id: immersive
-    status:
-      pc_1: 521
-      pj_1: 520
-      pj_2: 520
-      pj_3: 520
-      pj_4: 520
-      pj_5: 520
-      pj_6: 520
-      pj_7: 520
-      pj_8: 520
-      pj_9: 520
-      pj_10: 520
-      pj_11: 520
-  - id: corridor
-    status:
-      pc_1: 521
-  - id: flowers
-    status:
-      pc_1: 521
-      pj_1: 520
-  - id: akilay
-    status:
-      pc_1: 521
-      pj_1: 520
-  - id: pictures
-    status:
-      pc_1: 521
-      pj_1: 520
-      pj_2: 520
-      pj_3: 520
-      pj_4: 520
-  - id: waves
-    status:
-      pc_1: 521
-      pj_1: 520
-      pj_2: 520
-      pj_3: 520
-      pj_4: 520
+    - id: immersive
+      status:
+        pc_1: 200
+        pj_1: 200
+        pj_2: 521
+        pj_3: 200
+        pj_4: 521
+        pj_5: 200
+        pj_6: 200
+        pj_7: 200
+        pj_8: 200
+        pj_9: 200
+        pj_10: 200
+        pj_11: 200
+    - id: corridor
+      status:
+        pc_1: 200
+    - id: flowers
+      status:
+        pc_1: 200
+        pj_1: 521
+    - id: akilay
+      status:
+        pc_1: 521
+        pj_1: 200
+    - id: pictures
+      status:
+        pc_1: 200
+        pj_1: 200
+        pj_2: 200
+        pj_3: 200
+        pj_4: 200
+    - id: waves
+      status:
+        pc_1: 200
+        pj_1: 200
+        pj_2: 200
+        pj_3: 200
+        pj_4: 200

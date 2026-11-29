@@ -204,10 +204,19 @@ func updatePJ() {
 
 	// 2. Выполняем сетевые запросы без блокировок.
 	results := make([]int, len(jobs))
+	var wg sync.WaitGroup
+	limit := make(chan struct{}, 8)
 	for i, job := range jobs {
-		addr := config.FindPJ(job.id, job.key) // Функция получает ID зоны и ключ "pj_1" и т.п.
-		results[i] = protocols.GetPjlink(addr)
+		limit <- struct{}{}
+		wg.Add(1)
+		go func(i int, job pjJob) {
+			defer wg.Done()
+			defer func() { <-limit }()
+			addr := config.FindPJ(job.id, job.key)
+			results[i] = protocols.GetProjectorStatus(addr)
+		}(i, job)
 	}
+	wg.Wait()
 
 	// 3. Короткое применение результатов под Lock.
 	statusMu.Lock()

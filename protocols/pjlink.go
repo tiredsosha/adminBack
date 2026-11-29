@@ -2,12 +2,15 @@ package protocols
 
 import (
 	"context"
+	"errors"
+	"net"
+	"os/exec"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/tiredsosha/admin/tools/logger"
 	"github.com/tiredsosha/gopjlink"
-	"github.com/tiredsosha/pjlink"
 )
 
 // func SendPjlink(ip, command string) {
@@ -77,65 +80,36 @@ func SendPjlink(ip, command string) {
 // 	return response
 // }
 
-func GetPjlink(ip string) (response int) {
-	response = 520
-
-	defer func() {
-		if r := recover(); r != nil {
-			logger.Error.Printf("Recovered from panic in GetPjlink: %v", r)
-			response = 520
-		}
-	}()
-
-	proj := pjlink.NewProjector(ip, "")
-
-	status, err := proj.GetPowerStatus()
-	if err != nil {
-		logger.Error.Printf("couldn't execute pjlink for %s: %v", ip, err)
-		return
-	}
-
-	if status == nil || len(status.Response) == 0 {
-		logger.Error.Printf("Empty PJLink response from %s", ip)
-		return
-	}
-
-	response = pjlinkPowerStatus(status.Response)
-	if response == 520 {
-		logger.Error.Printf(
-			"Unknown PJLink power status from %s: %q",
-			ip,
-			status.Response[0],
-		)
-	}
-
-	return
-}
-
-func pjlinkPowerStatus(values []string) int {
-	if len(values) == 0 {
+func GetProjectorStatus(ip string) int {
+	address := net.ParseIP(ip)
+	if address == nil || address.To4() == nil {
+		logger.Error.Printf("invalid projector IPv4 address %q", ip)
 		return 520
 	}
 
-	status := strings.Trim(values[0], "\x00 \t\r\n")
-
-	switch status {
-	case "1":
-		// ON
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "ping.exe", "-4", "-n", "1", "-w", "1000", address.String())
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	output, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		logger.Error.Printf("ping command for projector %s timed out: %v", ip, ctx.Err())
+		return 520
+	}
+	if err == nil {
+		if !hasPingReply(output) {
+			return 521
+		}
 		return 200
-
-	case "3":
-		// Warming up
-		return 200
-
-	case "0":
-		// Standby / OFF
-		return 521
-
-	case "2":
-		// Cooling
+	}
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
 		return 521
 	}
-
+	logger.Error.Printf("failed to run ping for projector %s: %v", ip, err)
 	return 520
+}
+
+func hasPingReply(output []byte) bool {
+	return strings.Contains(strings.ToUpper(string(output)), "TTL=")
 }

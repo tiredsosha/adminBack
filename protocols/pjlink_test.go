@@ -1,27 +1,33 @@
 package protocols
 
-import "testing"
+import (
+	"testing"
 
-func TestPjlinkPowerStatus(t *testing.T) {
+	"github.com/tiredsosha/admin/tools/logger"
+)
+
+func TestProjectorPingReply(t *testing.T) {
 	tests := []struct {
-		name   string
-		values []string
-		want   int
+		output string
+		want   bool
 	}{
-		{name: "on", values: []string{"1"}, want: 200},
-		{name: "warming", values: []string{"3"}, want: 200},
-		{name: "standby", values: []string{"0"}, want: 521},
-		{name: "cooling", values: []string{"2"}, want: 521},
-		{name: "nul padded", values: []string{"\x00 1\r\n"}, want: 200},
-		{name: "empty", values: nil, want: 520},
-		{name: "unknown", values: []string{"4"}, want: 520},
+		{"Reply from 10.1.0.183: bytes=32 time<1ms TTL=64", true},
+		{"Reply from 10.1.0.1: Destination host unreachable.", false},
+		{"Request timed out.", false},
 	}
-
 	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if got := pjlinkPowerStatus(test.values); got != test.want {
-				t.Fatalf("pjlinkPowerStatus(%q) = %d, want %d", test.values, got, test.want)
-			}
-		})
+		if got := hasPingReply([]byte(test.output)); got != test.want {
+			t.Errorf("hasPingReply(%q) = %t, want %t", test.output, got, test.want)
+		}
+	}
+}
+
+func TestGetProjectorStatus(t *testing.T) {
+	logger.LogInit(false)
+	if got := GetProjectorStatus("127.0.0.1"); got != 200 {
+		t.Errorf("loopback status = %d, want 200", got)
+	}
+	if got := GetProjectorStatus("none"); got != 520 {
+		t.Errorf("invalid address status = %d, want 520", got)
 	}
 }
