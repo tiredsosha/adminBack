@@ -1,4 +1,12 @@
 zones:
+  - id: relay
+    innerZones:
+      - id: relayMoscow
+        status:
+          controller_1: 200
+      - id: relayStalin
+        status:
+          controller_1: 200
   - id: led
     status:
       pc_1: 521
