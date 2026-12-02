@@ -1,0 +1,4 @@
+relayMoscow:
+  controller_1: 10.1.0.162
+relayStalin:
+  controller_1: 10.1.0.163
