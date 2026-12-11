@@ -40,7 +40,7 @@ func router(server *gin.Engine) {
 		status.GET("/park", statusPark)
 	}
 
-	resolume := server.Group("/сommand")
+	resolume := server.Group("/command")
 	{
 		resolume.POST("/next", resolumeNext)
 		resolume.POST("/prev", resolumePrev)
