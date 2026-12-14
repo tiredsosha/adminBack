@@ -288,7 +288,6 @@ func powerPark(c *gin.Context) {
 
 		// Wake MACs
 		go func() {
-			time.Sleep(5 * time.Minute)
 			for _, mac := range config.ALLMAC {
 				for i := 0; i < 4; i++ {
 					protocols.SendWOL(mac)
@@ -298,7 +297,6 @@ func powerPark(c *gin.Context) {
 
 		// Turn on projectors
 		go func() {
-			time.Sleep(5 * time.Minute)
 			for _, pj := range config.ALLPJ {
 				// вот это тока для рязани исключение, в других проектах надо его убирать
 				if pj != "172.16.3.73" {
