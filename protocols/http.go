@@ -156,7 +156,10 @@ func GetRelay(url string, timeout int) int {
 		return 520
 	}
 
-	if value == 1 {
+	switch value {
+	case 1:
+		status = 520
+	case 0:
 		status = 200
 	}
 	logger.Debug.Println("relay status -", value)
